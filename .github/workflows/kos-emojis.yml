@@ -1,0 +1,68 @@
+name: kos-emojis
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: write
+
+jobs:
+  build-kos-emojis:
+    runs-on: ubuntu-26.04
+    container:
+      image: debian:trixie
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+
+    - name: Setup environment
+      run: |
+        apt-get update
+        apt-get install -y --no-install-recommends \
+          rustup build-essential pkgconf dpkg-dev devscripts fakeroot git tree
+
+        rustup default stable
+        cargo install cargo-deb
+
+        git clone https://gitlab.com/kazamOS/apps/kos-emojis.git
+
+    - name: Build
+      env:
+        DEBEMAIL: kazam0180@tuta.io
+        DEBFULLNAME: Kazam
+        DEBIAN_FRONTEND: noninteractive
+      run: |
+
+        SRCDIR="kos-emojis"
+        echo "SRCDIR=${SRCDIR}" >> $GITHUB_ENV
+
+        cd "$SRCDIR"
+        latestTag=$(git describe --tags $(git rev-list --tags --max-count=1))
+        git checkout $latestTag
+
+        cargo deb
+
+        # Move artifacts
+        cd ..
+        mkdir -p artifacts
+        mv $SRCDIR/target/debian/*.deb artifacts/ 2>/dev/null || echo "No deb files found"
+        echo "$latestTag" >> artifacts/tag
+
+        echo "Build completed"
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: kos-emojis-deb
+        path: artifacts/kos*.deb
+        retention-days: 7
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: kos-emojis-tag
+        path: artifacts/tag
+        retention-days: 7
+
