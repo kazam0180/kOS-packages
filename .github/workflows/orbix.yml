@@ -15,7 +15,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
 
     - name: Setup environment
       run: |
@@ -57,14 +57,14 @@ jobs:
         echo "Build completed"
 
     - name: Upload artifact
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: orbix-deb
         path: artifacts/orbix*.deb
         retention-days: 7
 
     - name: Upload artifact
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: orbix-tag
         path: artifacts/tag

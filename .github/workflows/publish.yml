@@ -236,7 +236,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7
 
     - name: Download baseline site
       run: |
@@ -314,7 +314,7 @@ jobs:
 
     - name: Download built packages
       if: ${{ steps.selection.outputs.packages != '' }}
-      uses: actions/download-artifact@v6
+      uses: actions/download-artifact@v8
       with:
         pattern: '*-deb'
         path: incoming
@@ -408,10 +408,10 @@ jobs:
         overwrite: true
 
     - name: Upload Pages artifact
-      uses: actions/upload-pages-artifact@v3
+      uses: actions/upload-pages-artifact@v5
       with:
         path: site
 
     - name: Deploy to Pages
       id: deployment
-      uses: actions/deploy-pages@v4
+      uses: actions/deploy-pages@v5

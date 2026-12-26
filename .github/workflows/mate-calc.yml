@@ -15,7 +15,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Setup environment
       run: |
@@ -61,14 +61,14 @@ jobs:
         echo "Build completed"
 
     - name: Upload artifact
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: mate-calc-deb
         path: artifacts/*mate-calc*.deb
         retention-days: 7
 
     - name: Upload debug artifact
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: mate-calc-dbg
         path: artifacts/mate-calc-dbg*.deb
