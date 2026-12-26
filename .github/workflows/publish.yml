@@ -88,6 +88,11 @@ on:
         required: false
         default: false
         type: boolean
+      reliabilitty:
+        description: 'Rebuild reliabilitty'
+        required: false
+        default: false
+        type: boolean
       rustdesk:
         description: 'Rebuild rustdesk'
         required: false
@@ -185,6 +190,10 @@ jobs:
     if: ${{ inputs.rebuild_all || inputs.qalamime }}
     uses: ./.github/workflows/qalamime.yml
 
+  build-reliabilitty:
+    if: ${{ inputs.rebuild_all || inputs.reliabilitty }}
+    uses: ./.github/workflows/reliabilitty.yml
+
   build-rustdesk:
     if: ${{ inputs.rebuild_all || inputs.rustdesk }}
     uses: ./.github/workflows/rustdesk.yml
@@ -225,6 +234,7 @@ jobs:
       - build-niri
       - build-orbix
       - build-qalamime
+      - build-reliabilitty
       - build-rustdesk
       - build-supertuxkart-mini
       - build-tela-dracula
@@ -284,7 +294,7 @@ jobs:
       id: selection
       run: |
         if [ "${{ inputs.rebuild_all }}" = "true" ]; then
-          SEL="appgallery buuf-nestort calamares calamares-settings-kos donatepage fcitx-theme firacode-nerd kos-emojis kos-theme kos-welcome mate-calc niri orbix qalamime rustdesk supertuxkart-mini tela-circle-dracula tela-circle-manjaro termom xournalpp"
+          SEL="appgallery buuf-nestort calamares calamares-settings-kos donatepage fcitx-theme firacode-nerd kos-emojis kos-theme kos-welcome mate-calc niri orbix qalamime reliabilitty rustdesk supertuxkart-mini tela-circle-dracula tela-circle-manjaro termom xournalpp"
         else
           SEL=""
           [ "${{ inputs.appgallery }}" = "true" ] && SEL="$SEL appgallery"
@@ -301,6 +311,7 @@ jobs:
           [ "${{ inputs.niri }}" = "true" ] && SEL="$SEL niri"
           [ "${{ inputs.orbix }}" = "true" ] && SEL="$SEL orbix"
           [ "${{ inputs.qalamime }}" = "true" ] && SEL="$SEL qalamime"
+          [ "${{ inputs.reliabilitty }}" = "true" ] && SEL="$SEL reliabilitty"
           [ "${{ inputs.rustdesk }}" = "true" ] && SEL="$SEL rustdesk"
           [ "${{ inputs.supertuxkart-mini }}" = "true" ] && SEL="$SEL supertuxkart-mini"
           [ "${{ inputs.tela-circle-dracula }}" = "true" ] && SEL="$SEL tela-circle-dracula"
@@ -378,6 +389,7 @@ jobs:
             niri) PATS="niri_*.deb" ;;
             orbix) PATS="orbix_*.deb" ;;
             qalamime) PATS="fcitx-qalam_*.deb" ;;
+            reliabilitty) PATS="reliabilitty_*.deb" ;;
             rustdesk) PATS="rustdesk*.deb" ;;
             supertuxkart-mini) PATS="supertuxkart-mini*.deb" ;;
             tela-circle-dracula) PATS="tela-circle-dracula-icons_*.deb" ;;

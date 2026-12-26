@@ -24,7 +24,7 @@ jobs:
           sed coreutils gtk-update-icon-cache \
           devscripts fakeroot dpkg-dev git \
 
-        git clone https://git.disroot.org/eudaimon/buuf-nestort.git --single-branch --depth=1
+        git clone https://github.com/kazam0180/buuf-nestort.git --single-branch --depth=1
         rm -rf buuf-nestort/.git
 
     - name: Build Icon Theme

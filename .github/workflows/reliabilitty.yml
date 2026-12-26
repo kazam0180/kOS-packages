@@ -1,0 +1,96 @@
+name: reliabilitty
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: write
+
+jobs:
+  build-reliabilitty:
+    runs-on: ubuntu-26.04
+    container:
+      image: debian:trixie
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+
+    - name: Setup environment
+      run: |
+        apt-get update
+        apt-get install -y --no-install-recommends \
+          rustup build-essential pkgconf dpkg-dev devscripts fakeroot git tree
+
+        rustup default stable
+
+        git clone https://github.com/pkgforge-apps/reliabilitty.git
+
+    - name: Build
+      env:
+        DEBEMAIL: kazam0180@tuta.io
+        DEBFULLNAME: Kazam
+        DEBIAN_FRONTEND: noninteractive
+      run: |
+
+        SRCDIR="reliabilitty"
+        echo "SRCDIR=${SRCDIR}" >> $GITHUB_ENV
+
+        cd "$SRCDIR"
+        latestTag=$(git describe --tags $(git rev-list --tags --max-count=1))
+        git checkout $latestTag
+        version=${latestTag#v}
+
+        mkdir -p prefix
+        cargo build --release --locked
+        install -D -m 755 target/release/rtty prefix/bin/rtty
+        install -D -m 644 packaging/linux/app.desktop prefix/share/applications/reliabilitty.desktop
+        install -D -m 644 assets/icon.svg prefix/share/icons/hicolor/scalable/apps/reliabilitty.svg
+        for size in 16 24 32 48 64 128 256 512; do
+          install -D -m 644 assets/icons/$size.png prefix/share/icons/hicolor/${size}x${size}/apps/reliabilitty.png
+        done
+        install -D -m 644 rtty.example.conf prefix/share/doc/reliabilitty/rtty.example.conf
+        install -D -m 644 LICENSE prefix/share/doc/reliabilitty/copyright
+
+        insize=$(du -sk prefix | cut -f1)
+
+        mkdir -p deb-pkg/DEBIAN
+        mkdir -p deb-pkg/usr
+        cp -r prefix/* deb-pkg/usr/
+
+        cat > deb-pkg/DEBIAN/control << EOF
+        Package: reliabilitty
+        Version: $version
+        Architecture: amd64
+        Depends: libc6 (>= 2.34), libgcc-s1
+        Installed-Size: $insize
+        Section: x11
+        Maintainer: Kazam <kazam0180@tuta.io>
+        Priority: optional
+        Description: A small, fast, reliable X11 terminal emulator.
+        EOF
+
+        dpkg-deb --build deb-pkg reliabilitty_$version.deb
+
+        # Move artifacts
+        cd ..
+        mkdir -p artifacts
+        mv $SRCDIR/reliabilitty_$version.deb artifacts/ 2>/dev/null || echo "No deb files found"
+        echo "$version" >> artifacts/tag
+
+        echo "Build completed"
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: reliabilitty-deb
+        path: artifacts/reliabilitty*.deb
+        retention-days: 7
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: reliabilitty-tag
+        path: artifacts/tag
+        retention-days: 7
