@@ -33,6 +33,11 @@ on:
         required: false
         default: false
         type: boolean
+      calamares-settings-kos:
+        description: 'Rebuild calamares-settings-kos'
+        required: false
+        default: false
+        type: boolean
       donatepage:
         description: 'Rebuild donatepage'
         required: false
@@ -136,6 +141,10 @@ jobs:
     if: ${{ inputs.rebuild_all || inputs.calamares }}
     uses: ./.github/workflows/calamares.yml
 
+  build-calamares-settings-kos:
+    if: ${{ inputs.rebuild_all || inputs.calamares-settings-kos }}
+    uses: ./.github/workflows/calamares-settings-kos.yml
+
   build-donatepage:
     if: ${{ inputs.rebuild_all || inputs.donatepage }}
     uses: ./.github/workflows/donatepage.yml
@@ -205,6 +214,7 @@ jobs:
       - build-appgallery
       - build-buuf-nestort
       - build-calamares
+      - build-calamares-settings-kos
       - build-donatepage
       - build-fcitx-theme
       - build-firacode-nerd
@@ -256,7 +266,7 @@ jobs:
         # and each miss below degrades to a no-op by design.
         git fetch --depth=1 origin main:refs/remotes/origin/main || echo "seed fetch failed, continuing"
         for d in \
-          c/calamares-settings-kos g/greengodot \
+          g/greengodot \
           k/kazamos-desktop-base k/kazamos-getting-started \
           k/kos-kvantum-theme k/kos-sounds \
           m/mpris-kontrol-server \
@@ -274,12 +284,13 @@ jobs:
       id: selection
       run: |
         if [ "${{ inputs.rebuild_all }}" = "true" ]; then
-          SEL="appgallery buuf-nestort calamares donatepage fcitx-theme firacode-nerd kos-emojis kos-theme kos-welcome mate-calc niri orbix qalamime rustdesk supertuxkart-mini tela-circle-dracula tela-circle-manjaro termom xournalpp"
+          SEL="appgallery buuf-nestort calamares calamares-settings-kos donatepage fcitx-theme firacode-nerd kos-emojis kos-theme kos-welcome mate-calc niri orbix qalamime rustdesk supertuxkart-mini tela-circle-dracula tela-circle-manjaro termom xournalpp"
         else
           SEL=""
           [ "${{ inputs.appgallery }}" = "true" ] && SEL="$SEL appgallery"
           [ "${{ inputs.buuf-nestort }}" = "true" ] && SEL="$SEL buuf-nestort"
           [ "${{ inputs.calamares }}" = "true" ] && SEL="$SEL calamares"
+          [ "${{ inputs.calamares-settings-kos }}" = "true" ] && SEL="$SEL calamares-settings-kos"
           [ "${{ inputs.donatepage }}" = "true" ] && SEL="$SEL donatepage"
           [ "${{ inputs.fcitx-theme }}" = "true" ] && SEL="$SEL fcitx-theme"
           [ "${{ inputs.firacode-nerd }}" = "true" ] && SEL="$SEL firacode-nerd"
@@ -356,6 +367,7 @@ jobs:
             appgallery) PATS="appgallery_*.deb" ;;
             buuf-nestort) PATS="buuf-nestort-icons_*.deb" ;;
             calamares) PATS="*calamares_*.deb *calamares-data*.deb *libcalamares*.deb" ;;
+            calamares-settings-kos) PATS="calamares-settings-kos_*.deb" ;;
             donatepage) PATS="donatepage*.deb" ;;
             fcitx-theme) PATS="fcitx-kos-theme_*.deb" ;;
             firacode-nerd) PATS="fonts-firacode-nerd_*.deb" ;;

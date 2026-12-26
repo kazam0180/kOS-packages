@@ -1,0 +1,72 @@
+name: calamares-settings-kos
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: write
+
+jobs:
+  build-calamares-settings-kos:
+    runs-on: ubuntu-26.04
+    container:
+      image: debian:trixie
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+
+    - name: Setup environment
+      run: |
+        apt-get update
+        apt-get install -y --no-install-recommends \
+          build-essential debhelper libglib2.0-bin dpkg-dev devscripts fakeroot git tree
+
+        git clone https://gitlab.com/kazamOS/calamares/calamares-settings-kos.git
+
+    - name: Build
+      env:
+        DEBEMAIL: kazam0180@proton.me
+        DEBFULLNAME: Kazam
+        DEBIAN_FRONTEND: noninteractive
+      run: |
+
+        SRCDIR="calamares-settings-kos"
+        echo "SRCDIR=${SRCDIR}" >> $GITHUB_ENV
+
+        cd "$SRCDIR"
+        latestTag=$(git describe --tags $(git rev-list --tags --max-count=1))
+        git checkout $latestTag
+
+        # 3.0 (quilt) needs the orig tarball that a separate packaging
+        # repo would normally supply; make it from this tag instead.
+        version=$(dpkg-parsechangelog -S Version)
+        upstream=${version%%-*}
+        tar -czf "../calamares-settings-kos_${upstream}.orig.tar.gz" \
+          --exclude=.git --exclude=debian --exclude='*~' --exclude='*.dch.save' \
+          --transform "s,^\.,calamares-settings-kos-${upstream}," .
+
+        dpkg-buildpackage -b -uc -us
+
+        # Move artifacts
+        cd ..
+        mkdir -p artifacts
+        mv calamares-settings-kos_*.deb artifacts/ 2>/dev/null || echo "No deb files found"
+        echo "$latestTag" >> artifacts/tag
+
+        echo "Build completed"
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: calamares-settings-kos-deb
+        path: artifacts/calamares-settings-kos*.deb
+        retention-days: 7
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: calamares-settings-kos-tag
+        path: artifacts/tag
+        retention-days: 7
