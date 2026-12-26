@@ -30,7 +30,7 @@ jobs:
 
     - name: Build
       env:
-        DEBEMAIL: kazam0180@proton.me
+        DEBEMAIL: kazam0180@tuta.io
         DEBFULLNAME: Kazam
         DEBIAN_FRONTEND: noninteractive
       run: |
@@ -63,7 +63,7 @@ jobs:
         Version: $latestTag
         Architecture: all
         Section: x11
-        Maintainer: Kazam <kazam0180@proton.me>
+        Maintainer: Kazam <kazam0180@tuta.io>
         Priority: optional
         Installed-Size: $insize
         Description: Context-sensitive completion for English and Urdu on GNU/Linux

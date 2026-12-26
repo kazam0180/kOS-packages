@@ -31,14 +31,14 @@ jobs:
 
     - name: Build kos-welcome
       env:
-        DEBEMAIL: kazam0180@proton.me
+        DEBEMAIL: kazam0180@tuta.io
         DEBFULLNAME: Kazam
         DEBIAN_FRONTEND: noninteractive
       run: |
 
         SRCDIR="kos-welcome"
         echo "SRCDIR=${SRCDIR}" >> $GITHUB_ENV
-        DEBEMAIL=kazam0180@proton.me
+        DEBEMAIL=kazam0180@tuta.io
         echo "DEBEMAIL=$DEBEMAIL" >> $GITHUB_ENV
 
         cd "$SRCDIR"

@@ -29,7 +29,7 @@ jobs:
 
     - name: Build Icon Theme
       env:
-        DEBEMAIL: kazam0180@proton.me
+        DEBEMAIL: kazam0180@tuta.io
         DEBFULLNAME: Kazam
         DEBIAN_FRONTEND: noninteractive
       run: |
@@ -45,7 +45,7 @@ jobs:
         Version: $latestTag
         Architecture: all
         Section: x11
-        Maintainer: Kazam <kazam0180@proton.me>
+        Maintainer: Kazam <kazam0180@tuta.io>
         Priority: optional
         Installed-Size: $insize
         Description: A fairly complete set of icons for Gnome, KDE Plasma, XFCE, LXQt, Cinnamon and Mate.

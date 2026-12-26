@@ -31,7 +31,7 @@ jobs:
 
     - name: Build Theme
       env:
-        DEBEMAIL: kazam0180@proton.me
+        DEBEMAIL: kazam0180@tuta.io
         DEBFULLNAME: Kazam
         DEBIAN_FRONTEND: noninteractive
       run: |
@@ -52,7 +52,7 @@ jobs:
         Architecture: all
         Installed-Size: $insize
         Section: x11
-        Maintainer: Kazam <kazam0180@proton.me>
+        Maintainer: Kazam <kazam0180@tuta.io>
         Priority: optional
         Description: FiraCode Nerd font.
          Source: https://github.com/ryanoasis/nerd-fonts

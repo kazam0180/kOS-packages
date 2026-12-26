@@ -48,6 +48,11 @@ on:
         required: false
         default: false
         type: boolean
+      kos-emojis:
+        description: 'Rebuild kos-emojis'
+        required: false
+        default: false
+        type: boolean
       kos-theme:
         description: 'Rebuild kos-theme'
         required: false
@@ -143,6 +148,10 @@ jobs:
     if: ${{ inputs.rebuild_all || inputs.firacode-nerd }}
     uses: ./.github/workflows/firacode-nerd.yml
 
+  build-kos-emojis:
+    if: ${{ inputs.rebuild_all || inputs.kos-emojis }}
+    uses: ./.github/workflows/kos-emojis.yml
+
   build-kos-theme:
     if: ${{ inputs.rebuild_all || inputs.kos-theme }}
     uses: ./.github/workflows/kos-theme.yml
@@ -199,6 +208,7 @@ jobs:
       - build-donatepage
       - build-fcitx-theme
       - build-firacode-nerd
+      - build-kos-emojis
       - build-kos-theme
       - build-kos-welcome
       - build-mate-calc
@@ -264,7 +274,7 @@ jobs:
       id: selection
       run: |
         if [ "${{ inputs.rebuild_all }}" = "true" ]; then
-          SEL="appgallery buuf-nestort calamares donatepage fcitx-theme firacode-nerd kos-theme kos-welcome mate-calc niri orbix qalamime rustdesk supertuxkart-mini tela-circle-dracula tela-circle-manjaro termom xournalpp"
+          SEL="appgallery buuf-nestort calamares donatepage fcitx-theme firacode-nerd kos-emojis kos-theme kos-welcome mate-calc niri orbix qalamime rustdesk supertuxkart-mini tela-circle-dracula tela-circle-manjaro termom xournalpp"
         else
           SEL=""
           [ "${{ inputs.appgallery }}" = "true" ] && SEL="$SEL appgallery"
@@ -273,6 +283,7 @@ jobs:
           [ "${{ inputs.donatepage }}" = "true" ] && SEL="$SEL donatepage"
           [ "${{ inputs.fcitx-theme }}" = "true" ] && SEL="$SEL fcitx-theme"
           [ "${{ inputs.firacode-nerd }}" = "true" ] && SEL="$SEL firacode-nerd"
+          [ "${{ inputs.kos-emojis }}" = "true" ] && SEL="$SEL kos-emojis"
           [ "${{ inputs.kos-theme }}" = "true" ] && SEL="$SEL kos-theme"
           [ "${{ inputs.kos-welcome }}" = "true" ] && SEL="$SEL kos-welcome"
           [ "${{ inputs.mate-calc }}" = "true" ] && SEL="$SEL mate-calc"
@@ -348,6 +359,7 @@ jobs:
             donatepage) PATS="donatepage*.deb" ;;
             fcitx-theme) PATS="fcitx-kos-theme_*.deb" ;;
             firacode-nerd) PATS="fonts-firacode-nerd_*.deb" ;;
+            kos-emojis) PATS="kos-emojis_*.deb" ;;
             kos-theme) PATS="kos-theme_*.deb" ;;
             kos-welcome) PATS="kos-welcome*.deb" ;;
             mate-calc) PATS="*mate-calc_*.deb" ;;

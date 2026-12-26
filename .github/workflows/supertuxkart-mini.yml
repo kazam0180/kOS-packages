@@ -26,7 +26,7 @@ jobs:
 
     - name: Build Package
       env:
-        DEBEMAIL: kazam0180@proton.me
+        DEBEMAIL: kazam0180@tuta.io
         DEBFULLNAME: Kazam
         DEBIAN_FRONTEND: noninteractive
       run: |
@@ -88,7 +88,7 @@ jobs:
         Version: $latestTag
         Architecture: amd64
         Section: x11
-        Maintainer: Kazam <kazam0180@proton.me>
+        Maintainer: Kazam <kazam0180@tuta.io>
         Priority: optional
         Depends: wget, unzip, libangelscript2.35.1t64 (>= 2.35.1+ds), libc6 (>= 2.38), libgcc-s1 (>= 3.3.1), libmcpp0, libsquish0 (>= 1.15), libstdc++6 (>= 14)
         Installed-Size: 261076

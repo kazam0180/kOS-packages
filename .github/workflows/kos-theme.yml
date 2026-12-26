@@ -28,7 +28,7 @@ jobs:
 
     - name: Build Theme
       env:
-        DEBEMAIL: kazam0180@proton.me
+        DEBEMAIL: kazam0180@tuta.io
         DEBFULLNAME: Kazam
         DEBIAN_FRONTEND: noninteractive
       run: |
@@ -59,7 +59,7 @@ jobs:
         Architecture: all
         Installed-Size: $insize
         Section: x11
-        Maintainer: Kazam <kazam0180@proton.me>
+        Maintainer: Kazam <kazam0180@tuta.io>
         Priority: optional
         Recommends: gtk2-engines-murrine, libgtk-3-common, libgtk2.0-common, libgtk-4-common
         Description: Default theme for kazamOS. Based on Materia.

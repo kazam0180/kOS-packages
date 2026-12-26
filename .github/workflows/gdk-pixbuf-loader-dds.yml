@@ -49,7 +49,7 @@ jobs:
         Section: graphics
         Priority: optional
         Architecture: amd64
-        Maintainer: Kazam <kazam0180@proton.me>
+        Maintainer: Kazam <kazam0180@tuta.io>
         Depends: libc6 (>= 2.34), libgdk-pixbuf-2.0-0 (>= 2.42.0), libgdk-pixbuf2.0-bin
         Homepage: https://github.com/talaria0101/gdk-pixbuf-loader-dds
         Description: GdkPixbuf loader and thumbnailer for DDS (DirectDraw Surface) images
