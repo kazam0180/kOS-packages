@@ -389,7 +389,7 @@ jobs:
         done
 
     - name: Generate directory listings
-      uses: coyoteclan/directory-listing@main
+      uses: kazam0180/directory-listing@main
       with:
         target: 'site'
         show-hidden: false
