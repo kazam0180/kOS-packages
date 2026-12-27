@@ -312,6 +312,7 @@ jobs:
         target: 'site'
         show-hidden: false
         overwrite: true
+        footer: '<a href="https://kazam.pages.dev/donate.html">Donate</a><br>Repository <a href="https://github.com/${{ github.repository }}">${{ github.repository }}</a>'
 
     - name: Upload Pages artifact
       uses: actions/upload-pages-artifact@v5
