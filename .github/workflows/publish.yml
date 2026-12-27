@@ -53,8 +53,23 @@ on:
         required: false
         default: false
         type: boolean
+      kazamos-desktop-base:
+        description: 'Rebuild kazamos-desktop-base'
+        required: false
+        default: false
+        type: boolean
       kos-emojis:
         description: 'Rebuild kos-emojis'
+        required: false
+        default: false
+        type: boolean
+      kos-kvantum-theme:
+        description: 'Rebuild kos-kvantum-theme'
+        required: false
+        default: false
+        type: boolean
+      kos-sounds:
+        description: 'Rebuild kos-sounds'
         required: false
         default: false
         type: boolean
@@ -80,6 +95,16 @@ on:
         type: boolean
       orbix:
         description: 'Rebuild orbix'
+        required: false
+        default: false
+        type: boolean
+      oreo-cursors:
+        description: 'Rebuild oreo cursors (all colors)'
+        required: false
+        default: false
+        type: boolean
+      plymouth-theme-kos:
+        description: 'Rebuild plymouth-theme-kos'
         required: false
         default: false
         type: boolean
@@ -162,9 +187,21 @@ jobs:
     if: ${{ inputs.rebuild_all || inputs.firacode-nerd }}
     uses: ./.github/workflows/firacode-nerd.yml
 
+  build-kazamos-desktop-base:
+    if: ${{ inputs.rebuild_all || inputs.kazamos-desktop-base }}
+    uses: ./.github/workflows/kazamos-desktop-base.yml
+
   build-kos-emojis:
     if: ${{ inputs.rebuild_all || inputs.kos-emojis }}
     uses: ./.github/workflows/kos-emojis.yml
+
+  build-kos-kvantum-theme:
+    if: ${{ inputs.rebuild_all || inputs.kos-kvantum-theme }}
+    uses: ./.github/workflows/kos-kvantum-theme.yml
+
+  build-kos-sounds:
+    if: ${{ inputs.rebuild_all || inputs.kos-sounds }}
+    uses: ./.github/workflows/kos-sounds.yml
 
   build-kos-theme:
     if: ${{ inputs.rebuild_all || inputs.kos-theme }}
@@ -185,6 +222,14 @@ jobs:
   build-orbix:
     if: ${{ inputs.rebuild_all || inputs.orbix }}
     uses: ./.github/workflows/orbix.yml
+
+  build-oreo-cursors:
+    if: ${{ inputs.rebuild_all || inputs.oreo-cursors }}
+    uses: ./.github/workflows/oreo-cursors.yml
+
+  build-plymouth-theme-kos:
+    if: ${{ inputs.rebuild_all || inputs.plymouth-theme-kos }}
+    uses: ./.github/workflows/plymouth-theme-kos.yml
 
   build-qalamime:
     if: ${{ inputs.rebuild_all || inputs.qalamime }}
@@ -227,12 +272,17 @@ jobs:
       - build-donatepage
       - build-fcitx-theme
       - build-firacode-nerd
+      - build-kazamos-desktop-base
       - build-kos-emojis
+      - build-kos-kvantum-theme
+      - build-kos-sounds
       - build-kos-theme
       - build-kos-welcome
       - build-mate-calc
       - build-niri
       - build-orbix
+      - build-oreo-cursors
+      - build-plymouth-theme-kos
       - build-qalamime
       - build-reliabilitty
       - build-rustdesk
@@ -277,14 +327,7 @@ jobs:
         git fetch --depth=1 origin main:refs/remotes/origin/main || echo "seed fetch failed, continuing"
         for d in \
           g/greengodot \
-          k/kazamos-desktop-base k/kazamos-getting-started \
-          k/kos-kvantum-theme k/kos-sounds \
-          m/mpris-kontrol-server \
-          o/oreo-black-cursors o/oreo-blue-cursors o/oreo-grey-cursors \
-          o/oreo-pink-cursors o/oreo-purple-cursors o/oreo-red-cursors \
-          o/oreo-spark-lime-cursors o/oreo-spark-orange-cursors \
-          o/oreo-teal-cursors o/oreo-white-cursors \
-          p/plymouth-theme-kos; do
+          m/mpris-kontrol-server; do
           git checkout origin/main -- "pool/main/$d" || echo "seed miss: $d"
         done
         if [ -d pool ]; then cp -a pool/. site/pool/; rm -rf pool; fi
@@ -294,7 +337,7 @@ jobs:
       id: selection
       run: |
         if [ "${{ inputs.rebuild_all }}" = "true" ]; then
-          SEL="appgallery buuf-nestort calamares calamares-settings-kos donatepage fcitx-theme firacode-nerd kos-emojis kos-theme kos-welcome mate-calc niri orbix qalamime reliabilitty rustdesk supertuxkart-mini tela-circle-dracula tela-circle-manjaro termom xournalpp"
+          SEL="appgallery buuf-nestort calamares calamares-settings-kos donatepage fcitx-theme firacode-nerd kazamos-desktop-base kos-emojis kos-kvantum-theme kos-sounds kos-theme kos-welcome mate-calc niri orbix oreo-cursors plymouth-theme-kos qalamime reliabilitty rustdesk supertuxkart-mini tela-circle-dracula tela-circle-manjaro termom xournalpp"
         else
           SEL=""
           [ "${{ inputs.appgallery }}" = "true" ] && SEL="$SEL appgallery"
@@ -304,12 +347,17 @@ jobs:
           [ "${{ inputs.donatepage }}" = "true" ] && SEL="$SEL donatepage"
           [ "${{ inputs.fcitx-theme }}" = "true" ] && SEL="$SEL fcitx-theme"
           [ "${{ inputs.firacode-nerd }}" = "true" ] && SEL="$SEL firacode-nerd"
+          [ "${{ inputs.kazamos-desktop-base }}" = "true" ] && SEL="$SEL kazamos-desktop-base"
           [ "${{ inputs.kos-emojis }}" = "true" ] && SEL="$SEL kos-emojis"
+          [ "${{ inputs.kos-kvantum-theme }}" = "true" ] && SEL="$SEL kos-kvantum-theme"
+          [ "${{ inputs.kos-sounds }}" = "true" ] && SEL="$SEL kos-sounds"
           [ "${{ inputs.kos-theme }}" = "true" ] && SEL="$SEL kos-theme"
           [ "${{ inputs.kos-welcome }}" = "true" ] && SEL="$SEL kos-welcome"
           [ "${{ inputs.mate-calc }}" = "true" ] && SEL="$SEL mate-calc"
           [ "${{ inputs.niri }}" = "true" ] && SEL="$SEL niri"
           [ "${{ inputs.orbix }}" = "true" ] && SEL="$SEL orbix"
+          [ "${{ inputs.oreo-cursors }}" = "true" ] && SEL="$SEL oreo-cursors"
+          [ "${{ inputs.plymouth-theme-kos }}" = "true" ] && SEL="$SEL plymouth-theme-kos"
           [ "${{ inputs.qalamime }}" = "true" ] && SEL="$SEL qalamime"
           [ "${{ inputs.reliabilitty }}" = "true" ] && SEL="$SEL reliabilitty"
           [ "${{ inputs.rustdesk }}" = "true" ] && SEL="$SEL rustdesk"
@@ -382,12 +430,17 @@ jobs:
             donatepage) PATS="donatepage*.deb" ;;
             fcitx-theme) PATS="fcitx-kos-theme_*.deb" ;;
             firacode-nerd) PATS="fonts-firacode-nerd_*.deb" ;;
+            kazamos-desktop-base) PATS="kazamos-desktop-base_*.deb" ;;
             kos-emojis) PATS="kos-emojis_*.deb" ;;
+            kos-kvantum-theme) PATS="kos-kvantum-theme_*.deb" ;;
+            kos-sounds) PATS="kos-sounds_*.deb" ;;
             kos-theme) PATS="kos-theme_*.deb" ;;
             kos-welcome) PATS="kos-welcome*.deb" ;;
             mate-calc) PATS="*mate-calc_*.deb" ;;
             niri) PATS="niri_*.deb" ;;
             orbix) PATS="orbix_*.deb" ;;
+            oreo-cursors) PATS="oreo-*-cursors_*.deb" ;;
+            plymouth-theme-kos) PATS="plymouth-theme-kos_*.deb" ;;
             qalamime) PATS="fcitx-qalam_*.deb" ;;
             reliabilitty) PATS="reliabilitty_*.deb" ;;
             rustdesk) PATS="rustdesk*.deb" ;;

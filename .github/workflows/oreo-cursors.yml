@@ -1,0 +1,92 @@
+name: oreo-cursors
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: write
+
+jobs:
+  build-oreo-cursors:
+    runs-on: ubuntu-26.04
+    container:
+      image: debian:trixie
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+
+    - name: Setup environment
+      run: |
+        apt-get update
+        apt-get install -y --no-install-recommends \
+          ruby inkscape x11-apps dpkg-dev fakeroot git tree
+
+        git clone https://github.com/varlesh/oreo-cursors.git
+
+    - name: Build
+      env:
+        DEBEMAIL: kazam0180@proton.me
+        DEBFULLNAME: Kazam
+        DEBIAN_FRONTEND: noninteractive
+      run: |
+
+        SRCDIR="oreo-cursors"
+        echo "SRCDIR=${SRCDIR}" >> $GITHUB_ENV
+
+        cd "$SRCDIR"
+        version=$(git show -s --format=%cd --date=format:%Y%m%d HEAD)
+
+        # Generate and build every colour in colours.conf.
+        ruby generator/convert.rb
+
+        make build
+
+        mkdir -p ../artifacts
+        for themedarg in dist/oreo_*_cursors; do
+
+          themedir=$(basename "$themedarg")
+          c=$(echo "$themedir" | sed 's/^oreo_//; s/_cursors$//')
+          pkgname="oreo-$(echo "$c" | tr '_' '-')-cursors"
+
+          insize=$(du -sk "dist/$themedir" | cut -f1)
+
+          mkdir -p deb-pkg/DEBIAN
+          mkdir -p deb-pkg/usr/share/icons
+          cp -r "dist/$themedir" "deb-pkg/usr/share/icons/$themedir"
+
+          cat > deb-pkg/DEBIAN/control << EOF
+        Package: $pkgname
+        Version: $version
+        Architecture: all
+        Installed-Size: $insize
+        Section: x11
+        Maintainer: Kazam <kazam0180@proton.me>
+        Priority: optional
+        Homepage: https://github.com/varlesh/oreo-cursors
+        Description: Oreo Cursors ($(echo "$c" | tr '_' ' ') color)
+        EOF
+
+          dpkg-deb --build deb-pkg "../artifacts/${pkgname}_${version}.deb"
+          rm -rf deb-pkg
+
+        done
+
+        echo "$version" >> ../artifacts/tag
+
+        echo "Build completed"
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: oreo-cursors-deb
+        path: artifacts/oreo*.deb
+        retention-days: 7
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: oreo-cursors-tag
+        path: artifacts/tag
+        retention-days: 7

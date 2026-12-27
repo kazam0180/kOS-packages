@@ -1,0 +1,72 @@
+name: kazamos-desktop-base
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: write
+
+jobs:
+  build-kazamos-desktop-base:
+    runs-on: ubuntu-26.04
+    container:
+      image: debian:trixie
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+
+    - name: Setup environment
+      run: |
+        apt-get update
+        apt-get install -y --no-install-recommends \
+          build-essential debhelper fakeroot dpkg-dev devscripts git tree
+
+        git clone https://gitlab.com/kazamOS/kazamos-desktop-base.git
+
+    - name: Build
+      env:
+        DEBEMAIL: kazam0180@proton.me
+        DEBFULLNAME: Kazam
+        DEBIAN_FRONTEND: noninteractive
+      run: |
+
+        SRCDIR="kazamos-desktop-base"
+        echo "SRCDIR=${SRCDIR}" >> $GITHUB_ENV
+
+        cd "$SRCDIR"
+        latestTag=$(git describe --tags $(git rev-list --tags --max-count=1))
+        git checkout $latestTag
+
+        # 3.0 (quilt) needs the orig tarball a split packaging repo
+        # would normally supply; make it from this tag instead.
+        version=$(dpkg-parsechangelog -S Version)
+        upstream=${version%%-*}
+        tar -czf "../kazamos-desktop-base_${upstream}.orig.tar.gz" \
+          --exclude=.git --exclude=debian --exclude='*~' --exclude='*.dch.save' \
+          --transform "s,^\.,kazamos-desktop-base-${upstream}," .
+
+        dpkg-buildpackage -b -uc -us
+
+        # Move artifacts
+        cd ..
+        mkdir -p artifacts
+        mv kazamos-desktop-base_*.deb artifacts/ 2>/dev/null || echo "No deb files found"
+        echo "$version" >> artifacts/tag
+
+        echo "Build completed"
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: kazamos-desktop-base-deb
+        path: artifacts/kazamos-desktop-base*.deb
+        retention-days: 7
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v7
+      with:
+        name: kazamos-desktop-base-tag
+        path: artifacts/tag
+        retention-days: 7
