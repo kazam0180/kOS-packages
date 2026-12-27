@@ -178,8 +178,8 @@ jobs:
         # NOTE: the bot-generated listings carry a nofollow robots meta tag,
         # without robots=off wget downloads the index pages but follows no links.
         wget -q -r -np -nH --cut-dirs=1 -e robots=off -P site \
-          https://kazam.pages.dev/kOS-packages/pool/ \
-          https://kazam.pages.dev/kOS-packages/dists/ \
+          https://kazam0180.github.io/kOS-packages/pool/ \
+          https://kazam0180.github.io/kOS-packages/dists/ \
           || echo "Baseline download incomplete, continuing with what was fetched"
         # Listings only guided the mirror; fresh ones are generated later.
         find site -name "index.html*" -delete
