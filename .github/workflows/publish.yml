@@ -178,8 +178,8 @@ jobs:
         # NOTE: the bot-generated listings carry a nofollow robots meta tag,
         # without robots=off wget downloads the index pages but follows no links.
         wget -q -r -np -nH --cut-dirs=1 -e robots=off -P site \
-          https://wolf-pack-clan.github.io/kOS-packages/pool/ \
-          https://wolf-pack-clan.github.io/kOS-packages/dists/ \
+          https://kazam.pages.dev/kOS-packages/pool/ \
+          https://kazam.pages.dev/kOS-packages/dists/ \
           || echo "Baseline download incomplete, continuing with what was fetched"
         # Listings only guided the mirror; fresh ones are generated later.
         find site -name "index.html*" -delete
@@ -209,6 +209,9 @@ jobs:
           done
         fi
         SEL="$(echo "$SEL" | xargs | tr ' ' '\n' | awk '!seen[$0]++' | paste -sd' ' -)"
+        if [ -z "$SEL" ]; then
+          echo "::warning::no packages selected -- seeding everything from the live site baseline"
+        fi
         echo "packages=$SEL" >> "$GITHUB_OUTPUT"
         echo "Selected packages:$SEL"
 
@@ -257,7 +260,6 @@ jobs:
         echo "GPG wrapper working correctly"
 
     - name: Update repository
-      if: ${{ steps.selection.outputs.packages != '' }}
       run: |
         set -e
         cd site
@@ -298,7 +300,7 @@ jobs:
         done
         # Register the fresh builds, then re-register the mirrored baseline.
         reprepro -b . export
-        find ../incoming -name "*.deb" -exec reprepro -b . includedeb voltage {} \;
+        find ../incoming -name "*.deb" -exec reprepro -b . includedeb voltage {} \; || true
         find pool -name "*.dsc" -exec reprepro -b . includedsc voltage {} \;
         find pool -name "*.deb" -exec reprepro -b . includedeb voltage {} \;
         echo "=== refreshed entries ==="
