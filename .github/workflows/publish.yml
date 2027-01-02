@@ -17,7 +17,7 @@ on:
         default: false
         type: boolean
       packages:
-        description: 'Space-separated packages to rebuild, e.g. "niri kos-theme oreo-cursors" (ignored if rebuild_all). Valid: appgallery buuf-nestort calamares calamares-settings-kos donatepage fcitx-theme firacode-nerd kazamos-desktop-base kos-emojis kos-kvantum-theme kos-sounds kos-theme kos-welcome mate-calc niri orbix oreo-cursors plymouth-theme-kos qalamime reliabilitty rustdesk supertuxkart-mini tela-circle-dracula tela-circle-manjaro termom xournalpp'
+        description: 'Space-separated packages to rebuild, e.g. "niri kos-theme oreo-cursors" (ignored if rebuild_all). Valid: appgallery buuf-nestort calamares calamares-settings-kos donatepage fcitx-theme firacode-nerd kazamos-desktop-base kos-emojis kos-kvantum-theme kos-persistence-setup kos-sounds kos-theme kos-welcome mate-calc niri orbix oreo-cursors plymouth-theme-kos qalamime reliabilitty rustdesk supertuxkart-mini tela-circle-dracula tela-circle-manjaro termom xournalpp'
         required: false
         default: ''
         type: string
@@ -71,6 +71,10 @@ jobs:
   build-kos-kvantum-theme:
     if: ${{ inputs.rebuild_all || contains(format(' {0} ', inputs.packages), ' kos-kvantum-theme ') }}
     uses: ./.github/workflows/kos-kvantum-theme.yml
+
+  build-kos-persistence-setup:
+    if: ${{ inputs.rebuild_all || contains(format(' {0} ', inputs.packages), ' kos-persistence-setup ') }}
+    uses: ./.github/workflows/kos-persistence-setup.yml
 
   build-kos-sounds:
     if: ${{ inputs.rebuild_all || contains(format(' {0} ', inputs.packages), ' kos-sounds ') }}
@@ -148,6 +152,7 @@ jobs:
       - build-kazamos-desktop-base
       - build-kos-emojis
       - build-kos-kvantum-theme
+      - build-kos-persistence-setup
       - build-kos-sounds
       - build-kos-theme
       - build-kos-welcome
@@ -196,7 +201,7 @@ jobs:
         REBUILD_ALL: ${{ inputs.rebuild_all }}
         PACKAGES_INPUT: ${{ inputs.packages }}
       run: |
-        ALL="appgallery buuf-nestort calamares calamares-settings-kos donatepage fcitx-theme firacode-nerd kazamos-desktop-base kos-emojis kos-kvantum-theme kos-sounds kos-theme kos-welcome mate-calc niri orbix oreo-cursors plymouth-theme-kos qalamime reliabilitty rustdesk supertuxkart-mini tela-circle-dracula tela-circle-manjaro termom xournalpp"
+        ALL="appgallery buuf-nestort calamares calamares-settings-kos donatepage fcitx-theme firacode-nerd kazamos-desktop-base kos-emojis kos-kvantum-theme kos-persistence-setup kos-sounds kos-theme kos-welcome mate-calc niri orbix oreo-cursors plymouth-theme-kos qalamime reliabilitty rustdesk supertuxkart-mini tela-circle-dracula tela-circle-manjaro termom xournalpp"
         if [ "$REBUILD_ALL" = "true" ]; then
           SEL="$ALL"
         else
@@ -276,6 +281,7 @@ jobs:
             kazamos-desktop-base) PATS="kazamos-desktop-base_*.deb" ;;
             kos-emojis) PATS="kos-emojis_*.deb" ;;
             kos-kvantum-theme) PATS="kos-kvantum-theme_*.deb" ;;
+            kos-persistence-setup) PATS="kos-persistence-setup_*.deb" ;;
             kos-sounds) PATS="kos-sounds_*.deb" ;;
             kos-theme) PATS="kos-theme_*.deb" ;;
             kos-welcome) PATS="kos-welcome*.deb" ;;
